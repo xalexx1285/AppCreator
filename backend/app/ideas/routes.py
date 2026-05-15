@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session, select
 
 from app.agents.models import AgentRun
-from app.agents.provider import FakeLLMProvider
+from app.agents.provider import get_llm_provider
 from app.auth.dependencies import get_current_user
 from app.core.database import get_session
 from app.ideas.models import IdeaCandidate, IdeaRun
@@ -23,7 +23,7 @@ def ideas_for_run(session: Session, idea_run_id: UUID) -> list[IdeaCandidate]:
 
 @router.post("/idea-runs", response_model=IdeaRunPublic, status_code=status.HTTP_201_CREATED)
 def create_idea_run(current_user: CurrentUser, session: SessionDep) -> IdeaRunPublic:
-    provider = FakeLLMProvider()
+    provider = get_llm_provider()
     agent_run = AgentRun(user_id=current_user.id, agent_name="IdeaDiscoveryAgent", status="running", input_data={})
     idea_run = IdeaRun(user_id=current_user.id, status="running")
     session.add(agent_run)

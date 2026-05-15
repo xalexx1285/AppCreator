@@ -4,7 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session, select
 
-from app.agents.provider import FakeLLMProvider
+from app.agents.provider import get_llm_provider
 from app.auth.dependencies import get_current_user
 from app.core.database import get_session
 from app.ideas.models import IdeaCandidate
@@ -25,7 +25,7 @@ def create_product_brief(idea_id: UUID, current_user: CurrentUser, session: Sess
     existing = session.exec(select(ProductBrief).where(ProductBrief.idea_id == idea_id)).first()
     if existing is not None:
         return existing
-    output = FakeLLMProvider().create_product_brief(idea.title)
+    output = get_llm_provider().create_product_brief(idea.title)
     brief = ProductBrief(idea_id=idea_id, user_id=current_user.id, **output.model_dump())
     session.add(brief)
     session.commit()

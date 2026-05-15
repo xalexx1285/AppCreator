@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: ideaforge-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: IDEAFORGE_APP_ENV
+        value: production
+      - key: IDEAFORGE_DATABASE_URL
+        sync: false
+      - key: IDEAFORGE_SECRET_KEY
+        generateValue: true
+      - key: IDEAFORGE_LLM_PROVIDER
+        value: fake
+      - key: IDEAFORGE_LLM_API_KEY
+        sync: false
+      - key: IDEAFORGE_LLM_MODEL
+        value: gpt-4o-mini
+      - key: IDEAFORGE_LLM_BASE_URL
+        value: https://api.openai.com/v1

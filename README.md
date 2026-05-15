@@ -26,7 +26,7 @@ Implemented backend capabilities:
 - JWT access tokens
 - Auth endpoints: `POST /auth/register`, `POST /auth/login`
 - Authenticated user endpoints: `GET /me`, `PUT /me/profile`
-- Fake agent provider with deterministic output
+- Configurable agent provider: deterministic fake provider by default, OpenAI-compatible JSON provider when configured
 - Idea run generation and idea update routes
 - Product brief generation
 - Landingpage generation, preview and publish
@@ -43,6 +43,20 @@ cd backend
 uv run --extra dev pytest tests -q
 uv run uvicorn app.main:app --reload
 ```
+
+Enable a real OpenAI-compatible LLM provider:
+
+```bash
+export IDEAFORGE_LLM_PROVIDER=openai_compatible
+export IDEAFORGE_LLM_API_KEY=your-api-key
+export IDEAFORGE_LLM_MODEL=gpt-4o-mini
+export IDEAFORGE_LLM_BASE_URL=https://api.openai.com/v1
+```
+
+Deployment:
+
+- `Dockerfile` builds the backend API container.
+- `render.yaml` provides a Render Blueprint; set `IDEAFORGE_DATABASE_URL` and `IDEAFORGE_LLM_API_KEY` in Render.
 
 ## Android
 
@@ -67,13 +81,20 @@ Default backend URL for Android emulator:
 http://10.0.2.2:8000/
 ```
 
-Build on a machine with Java, Gradle and Android SDK installed:
+Build on a machine with Java and Android SDK installed:
 
 ```bash
 cd android
-gradle assembleDebug
+./gradlew assembleDebug
+```
+
+Build an APK against a deployed HTTPS API:
+
+```bash
+cd android
+IDEAFORGE_API_BASE_URL=https://your-api.example.com/ ./gradlew assembleDebug
 ```
 
 ## Status
 
-MVP implementation is present in source form. Backend tests pass in this environment. Android source structure is present; Android build requires Java/Gradle/Android SDK, which are not installed in this runner.
+MVP implementation is present in source form. Backend tests and Android debug build pass in this environment.

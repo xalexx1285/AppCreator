@@ -2,6 +2,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.serialization")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 android {
@@ -16,7 +17,18 @@ android {
         versionName = "0.1.0"
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        buildConfig = true
+        compose = true
+    }
+
+    val apiBaseUrl = providers.gradleProperty("IDEAFORGE_API_BASE_URL")
+        .orElse(providers.environmentVariable("IDEAFORGE_API_BASE_URL"))
+        .orElse("http://10.0.2.2:8000/")
+
+    defaultConfig {
+        buildConfigField("String", "IDEAFORGE_API_BASE_URL", "\"${apiBaseUrl.get()}\"")
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

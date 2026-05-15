@@ -6,7 +6,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlmodel import Session, select
 
-from app.agents.provider import FakeLLMProvider
+from app.agents.provider import get_llm_provider
 from app.analytics.models import AnalyticsEvent
 from app.auth.dependencies import get_current_user
 from app.core.database import get_session
@@ -32,7 +32,7 @@ def create_landing_page(idea_id: UUID, current_user: CurrentUser, session: Sessi
     existing = session.exec(select(LandingPage).where(LandingPage.idea_id == idea_id)).first()
     if existing is not None:
         return existing
-    output = FakeLLMProvider().create_landing_page(idea.title)
+    output = get_llm_provider().create_landing_page(idea.title)
     landing_page = LandingPage(idea_id=idea_id, product_brief_id=brief.id, user_id=current_user.id, slug=unique_slug(session, idea.title), **output.model_dump())
     session.add(landing_page)
     session.commit()
